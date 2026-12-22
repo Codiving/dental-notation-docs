@@ -6,20 +6,18 @@ Next.js documentation and an interactive chart for the dental-notation 1.0 API.
 
 ## Local development
 
-Keep the library and this project in sibling directories. This project depends on
-`file:../dental-notation` so the examples exercise the current library without
-requiring an npm release.
+This project installs `dental-notation` from a fixed commit in its public GitHub
+repository. The library builds its distribution files during installation using
+its `prepare` script. A sibling library checkout or a prior npm release is not
+required; clone this repository and run:
 
 ```sh
-cd ../dental-notation
-npm ci
-npm run build
-cd ../dental-notation-docs
 npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. Rebuild the library after changing its source.
+Open http://localhost:3000. `package.json` and both lockfiles pin the exact library
+revision used by the documentation and Vercel preview builds.
 
 ## Validation
 
@@ -36,9 +34,10 @@ notations and allow permanent/deciduous switching, clearing, and resetting.
 Placeholders are selectable for switching but excluded from clinical formatting
 and conversion examples.
 
-A standalone deployment needs the sibling library available during installation,
-or a published release containing these changes. To consume a published release,
-replace the local dependency with that release and regenerate the lockfiles.
+After an npm release containing the fixes is available, the pinned Git dependency
+can be replaced with that published version and both lockfiles regenerated. This
+is optional for preview deployment; the pinned public Git dependency works without
+local folders or private repository credentials.
 
 ## Documentation languages
 

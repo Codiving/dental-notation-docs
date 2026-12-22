@@ -623,9 +623,9 @@ define-properties@^1.1.3, define-properties@^1.2.0, define-properties@^1.2.1:
     has-property-descriptors "^1.0.0"
     object-keys "^1.1.1"
 
-"dental-notation@file:../dental-notation":
+"dental-notation@git+https://github.com/Codiving/dental-notation.git#a32d70b15b36df392d6dd6c3987b58ce220222ef":
   version "1.0.0"
-  resolved "file:../dental-notation"
+  resolved "git+https://github.com/Codiving/dental-notation.git#a32d70b15b36df392d6dd6c3987b58ce220222ef"
 
 dir-glob@^3.0.1:
   version "3.0.1"

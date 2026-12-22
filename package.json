@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "dental-notation": "file:../dental-notation",
+    "dental-notation": "git+https://github.com/Codiving/dental-notation.git#a32d70b15b36df392d6dd6c3987b58ce220222ef",
     "next": "14.2.4",
     "react": "^18",
     "react-dom": "^18"
