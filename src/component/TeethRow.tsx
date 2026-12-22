@@ -1,61 +1,27 @@
-import { FdiTeethWithTmp } from "dental-notation";
+"use client";
+
+import { useLanguage } from "@/i18n/LanguageProvider";
+
+import { ToothQuadrant } from "dental-notation";
 import { TestProps } from "./NotationDescription";
-import Stack from "./Stack";
 import Tooth from "./Tooth";
+import { ChartSlot } from "./chart";
 
 interface TeethRowProps extends TestProps {
-  teeth: FdiTeethWithTmp[];
-  borderTop?: React.CSSProperties["borderTop"];
-  borderLeft?: React.CSSProperties["borderLeft"];
-  borderBottom?: React.CSSProperties["borderBottom"];
-  borderRight?: React.CSSProperties["borderRight"];
-  title: "ur" | "ul" | "lr" | "ll";
+  slots: readonly ChartSlot[];
+  quadrant: ToothQuadrant;
 }
 
-const TeethRow = (props: TeethRowProps) => {
-  const {
-    teeth,
-    borderTop,
-    borderLeft,
-    borderBottom,
-    borderRight,
-    title,
-    isTest = false,
-    ...rest
-  } = props;
-
-  const isUpper = title.startsWith("u");
-  const isLower = title.startsWith("l");
-
-  const upperStyles = `${["upperTitle", title === "ur" ? "bl" : ""]
-    .join(" ")
-    .trim()}`;
-  const lowerStyles = `${["lowerTitle", title === "lr" ? "bl" : ""]
-    .join(" ")
-    .trim()}`;
-
+const TeethRow = ({ slots, quadrant, ...props }: TeethRowProps) => {
+  const { text } = useLanguage();
   return (
-    <div>
-      {isUpper && (
-        <p className={upperStyles}>
-          {title === "ur" ? "Upper Right" : "Upper Left"}
-        </p>
-      )}
-      <Stack
-        borderTop={borderTop}
-        borderLeft={borderLeft}
-        borderBottom={borderBottom}
-        borderRight={borderRight}
-      >
-        {teeth.map(tooth => (
-          <Tooth key={tooth} tooth={tooth} isTest={isTest} {...rest} />
+    <div className="teethQuadrant">
+      <p className="quadrantTitle">{text[quadrant]}</p>
+      <div className="teethRow">
+        {slots.map((slot) => (
+          <Tooth key={slot.slot} chartSlot={slot} {...props} />
         ))}
-      </Stack>
-      {isLower && (
-        <p className={lowerStyles}>
-          {title === "lr" ? "Lower Right" : "Lower Left"}
-        </p>
-      )}
+      </div>
     </div>
   );
 };

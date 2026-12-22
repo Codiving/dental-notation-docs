@@ -6,10 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "dental-notation": "^0.0.2",
+    "dental-notation": "git+https://github.com/Codiving/dental-notation.git#a32d70b15b36df392d6dd6c3987b58ce220222ef",
     "next": "14.2.4",
     "react": "^18",
     "react-dom": "^18"
@@ -21,5 +22,8 @@
     "eslint": "^8",
     "eslint-config-next": "14.2.4",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": "26.x"
   }
 }

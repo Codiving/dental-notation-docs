@@ -1,47 +1,32 @@
-import { FdiTeethWithTmp, NotationType } from "dental-notation";
+import { ToothQuadrant } from "dental-notation";
 import { TestProps } from "./NotationDescription";
-import Stack from "./Stack";
 import TeethRow from "./TeethRow";
+import { ChartSlot } from "./chart";
 
-interface TeethGridProps extends Required<TestProps> {
-  notationType: NotationType;
-  urTeeth: FdiTeethWithTmp[];
-  ulTeeth: FdiTeethWithTmp[];
-  lrTeeth: FdiTeethWithTmp[];
-  llTeeth: FdiTeethWithTmp[];
+interface TeethGridProps extends TestProps {
+  slots: readonly ChartSlot[];
 }
 
-const TeethGrid = (props: TeethGridProps) => {
-  const { urTeeth, ulTeeth, lrTeeth, llTeeth, ...rest } = props;
+const quadrants: ToothQuadrant[] = [
+  "upper-right",
+  "upper-left",
+  "lower-right",
+  "lower-left",
+];
 
-  return (
-    <>
-      <Stack>
+const TeethGrid = ({ slots, ...props }: TeethGridProps) => (
+  <div className="chartScroll">
+    <div className="teethGrid">
+      {quadrants.map((quadrant) => (
         <TeethRow
-          {...rest}
-          title="ur"
-          borderTop="1px solid black"
-          borderLeft="1px solid black"
-          teeth={[...urTeeth]}
+          key={quadrant}
+          quadrant={quadrant}
+          slots={slots.filter((slot) => slot.quadrant === quadrant)}
+          {...props}
         />
-        <TeethRow
-          {...rest}
-          title="ul"
-          borderTop="1px solid black"
-          teeth={[...ulTeeth]}
-        />
-      </Stack>
-      <Stack>
-        <TeethRow
-          {...rest}
-          title="lr"
-          borderLeft="1px solid black"
-          teeth={[...lrTeeth]}
-        />
-        <TeethRow {...rest} title="ll" teeth={[...llTeeth]} />
-      </Stack>
-    </>
-  );
-};
+      ))}
+    </div>
+  </div>
+);
 
 export default TeethGrid;

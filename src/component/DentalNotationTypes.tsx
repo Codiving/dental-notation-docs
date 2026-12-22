@@ -1,41 +1,25 @@
+"use client";
+
+import { useLanguage } from "@/i18n/LanguageProvider";
+
 import NotationDescription from "./NotationDescription";
 
-const Description = () => {
-  return (
-    <div id="WithTmpDescription">
-      <p>
-        The transparent teeth that appear to exist are actually not real teeth.
-      </p>
-      <p>
-        However, they have been added for convenience to mirror the Primary
-        Teeth.
-      </p>
-      <p>
-        The variable name includes the string <strong>WITH_TMP</strong>.
-      </p>
-      <p>
-        The type name includes the string <strong>WithTmp</strong>.
-      </p>
-    </div>
-  );
-};
-
 const DentalNotationTypes = () => {
+  const { text } = useLanguage();
   return (
-    <>
-      <h3 className="sectionTitle mt80">Dental Notation Types</h3>
-      <Description />
-
-      <div className="mb80">
-        <NotationDescription notationType="fdi" />
+    <section>
+      <h3 className="sectionTitle mt80">{text.typesTitle}</h3>
+      <div id="PlaceholderDescription">
+        <p>{text.typesLayout}</p>
+        <p>{text.typesPlaceholders}</p>
+        <p>{text.typesApis}</p>
       </div>
-      <div className="mb80">
-        <NotationDescription notationType="universal" />
-      </div>
-      <div className="mb80">
-        <NotationDescription notationType="palmer" />
-      </div>
-    </>
+      {(["fdi", "universal", "palmer"] as const).map((notationType) => (
+        <div className="mb80" key={notationType}>
+          <NotationDescription notationType={notationType} />
+        </div>
+      ))}
+    </section>
   );
 };
 
