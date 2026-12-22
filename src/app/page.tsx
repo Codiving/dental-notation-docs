@@ -1,3 +1,5 @@
+import LanguageSwitcher from "@/component/LanguageSwitcher";
+import ApiReference from "@/component/ApiReference";
 import DentalNotationTest from "@/component/DentalNotationTest";
 import DentalNotationTypes from "@/component/DentalNotationTypes";
 import Installing from "@/component/Installing";
@@ -9,6 +11,7 @@ export default function Home() {
       <header>
         <div className="headerWrap">
           <h1>Dental Notation</h1>
+          <LanguageSwitcher />
         </div>
       </header>
 
@@ -17,6 +20,7 @@ export default function Home() {
         <Introduction />
         {/* Installing */}
         <Installing />
+        <ApiReference />
         {/* Dental Notation Types */}
         <DentalNotationTypes />
         {/* Try it out yourself */}

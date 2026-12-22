@@ -1,73 +1,50 @@
 "use client";
 
-import {
-  FdiTeeth,
-  FdiTeethWithTmp,
-  PalmerTeeth,
-  TeethWithTmp,
-  UniversalTeeth,
-  convertTeethWithTmp,
-  isExistFdiTooth,
-  isExistPalmerTooth,
-  isExistUniversalTooth
-} from "dental-notation";
-import { TestProps } from "./NotationDescription";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
-const isExistTooth = (
-  tooth: TeethWithTmp
-): tooth is FdiTeeth | UniversalTeeth | PalmerTeeth =>
-  isExistFdiTooth(tooth as FdiTeeth) ||
-  isExistUniversalTooth(tooth as UniversalTeeth) ||
-  isExistPalmerTooth(tooth as PalmerTeeth);
+import { convertTeethWithPlaceholder } from "dental-notation";
+import { TestProps } from "./NotationDescription";
+import { ChartSlot, slotValue } from "./chart";
 
 interface ToothProps extends TestProps {
-  tooth: FdiTeethWithTmp;
+  chartSlot: ChartSlot;
 }
 
-const Tooth = (props: ToothProps) => {
-  const {
-    tooth,
-    isTest,
-    notationType,
-    selectedTeeth = [],
-    onChangeSelectedTeeth
-  } = props;
+const Tooth = ({
+  chartSlot,
+  notationType,
+  isTest = false,
+  selectedTeeth = [],
+  onChangeSelectedTeeth,
+}: ToothProps) => {
+  const { text } = useLanguage();
+  const tooth = slotValue(chartSlot);
+  const value = convertTeethWithPlaceholder([tooth], notationType)[0];
+  const selected = selectedTeeth.includes(tooth);
+  const placeholder = chartSlot.kind === "placeholder";
+  const className = `tooth${placeholder ? " placeholder" : ""}${selected ? " selected" : ""}`;
+  const label = `${notationType} ${value}${placeholder ? ` (${text.placeholderLabel})` : ""}`;
 
-  const isNonExistTooth = !isExistTooth(tooth);
-  const isSelected = selectedTeeth.includes(tooth);
-
-  return (
-    <div
-      style={{
-        minWidth: 40,
-        minHeight: 30,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        color: isNonExistTooth
-          ? `rgba(0, 0, 0, 0.2)`
-          : isSelected
-          ? "#fff"
-          : "inherit",
-        borderBottom: "1px solid black",
-        borderRight: "1px solid black",
-        cursor: isTest ? "pointer" : undefined,
-        backgroundColor: isSelected ? "#42b983" : undefined
-      }}
-      onClick={() => {
-        if (!isTest) return;
-
-        if (isSelected) {
-          onChangeSelectedTeeth?.(
-            selectedTeeth.filter(_tooth => _tooth !== tooth)
-          );
-        } else {
-          onChangeSelectedTeeth?.([...selectedTeeth, tooth]);
-        }
-      }}
+  return isTest ? (
+    <button
+      type="button"
+      className={className}
+      aria-label={label}
+      aria-pressed={selected}
+      onClick={() =>
+        onChangeSelectedTeeth?.(
+          selected
+            ? selectedTeeth.filter((value) => value !== tooth)
+            : [...selectedTeeth, tooth],
+        )
+      }
     >
-      <span>{convertTeethWithTmp([tooth], notationType)[0]}</span>
-    </div>
+      {value}
+    </button>
+  ) : (
+    <span className={className} title={label}>
+      {value}
+    </span>
   );
 };
 

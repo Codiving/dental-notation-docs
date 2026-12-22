@@ -1,218 +1,153 @@
 "use client";
 
+import { useLanguage } from "@/i18n/LanguageProvider";
+
 import {
-  FDI_BABY_TEETH_LOWER_LEFT_WITH_TMP,
-  FDI_BABY_TEETH_LOWER_RIGHT_WITH_TMP,
-  FDI_BABY_TEETH_UPPER_LEFT_WITH_TMP,
-  FDI_BABY_TEETH_UPPER_RIGHT_WITH_TMP,
-  FDI_PRIMARY_TEETH_LOWER_LEFT,
-  FDI_PRIMARY_TEETH_LOWER_RIGHT,
-  FDI_PRIMARY_TEETH_UPPER_LEFT,
-  FDI_PRIMARY_TEETH_UPPER_RIGHT,
-  FdiTeeth,
-  FdiTeethWithTmp,
+  FdiTeethWithPlaceholder,
   NotationType,
   convertTeeth,
-  getTeethString,
-  isExistFdiTooth,
-  switchTeethWithTmp
+  convertTeethWithPlaceholder,
+  formatTeeth,
+  getToothSlots,
+  isFdiTooth,
+  switchDentition,
 } from "dental-notation";
-import BabyTeethGrid from "./BabyTeethGrid";
 import TeethGrid from "./TeethGrid";
+import { ChartSlot } from "./chart";
 
-const MainTitleStyles = { fontSize: 20, fontWeight: "bold", marginBottom: 20 };
-const PrimaryTitleStyles = { fontSize: 18, marginBottom: 20 };
-const BabyTitleStyles = { fontSize: 18, marginBottom: 20, marginTop: 20 };
-
-const getNotationName = (notationType: NotationType) => {
-  switch (notationType) {
-    case "fdi":
-      return "FDI";
-    case "universal":
-      return "Universal";
-    case "palmer":
-      return "Palmer";
-  }
-};
+const names = { fdi: "FDI", universal: "Universal", palmer: "Palmer" };
 
 export interface TestProps {
   notationType: NotationType;
   isTest?: boolean;
-  selectedTeeth?: FdiTeethWithTmp[];
-  onChangeSelectedTeeth?: (
-    teeth: FdiTeethWithTmp[],
-    isConvert?: boolean
-  ) => void;
+  selectedTeeth?: readonly FdiTeethWithPlaceholder[];
+  onChangeSelectedTeeth?: (teeth: FdiTeethWithPlaceholder[]) => void;
 }
 
 interface NotationDescriptionProps extends TestProps {
-  urTeeth?: FdiTeethWithTmp[];
-  ulTeeth?: FdiTeethWithTmp[];
-  lrTeeth?: FdiTeethWithTmp[];
-  llTeeth?: FdiTeethWithTmp[];
+  slots?: readonly ChartSlot[];
+  onSwitchSelected?: () => void;
+  onReset?: () => void;
 }
 
-const NotationDescription = (props: NotationDescriptionProps) => {
-  const {
-    notationType,
-    isTest = false,
-    urTeeth = [...FDI_PRIMARY_TEETH_UPPER_RIGHT],
-    ulTeeth = [...FDI_PRIMARY_TEETH_UPPER_LEFT],
-    lrTeeth = [...FDI_PRIMARY_TEETH_LOWER_RIGHT],
-    llTeeth = [...FDI_PRIMARY_TEETH_LOWER_LEFT],
-    selectedTeeth = [],
-    onChangeSelectedTeeth = () => {}
-  } = props;
-
-  const existTeeth: FdiTeeth[] = selectedTeeth.filter(isExistFdiTooth);
-
-  const a = getTeethString(
-    convertTeeth(
-      existTeeth,
-      notationType === "fdi"
-        ? "universal"
-        : notationType === "universal"
-        ? "fdi"
-        : "palmer"
-    )
+const Output = ({ code, value }: { code: string; value: string }) => {
+  const { text } = useLanguage();
+  return (
+    <div className="apiOutput">
+      <code>{code}</code>
+      <pre>{value || text.emptySelection}</pre>
+    </div>
   );
+};
+
+const NotationDescription = ({
+  notationType,
+  isTest = false,
+  slots = getToothSlots("fdi", "permanent"),
+  selectedTeeth = [],
+  onChangeSelectedTeeth,
+  onSwitchSelected,
+  onReset,
+}: NotationDescriptionProps) => {
+  const { text } = useLanguage();
+  // Preserve the source notation shown in this chart for every example.
+  const clinical = selectedTeeth.filter(isFdiTooth);
+  const displayedClinical = convertTeeth(clinical, notationType);
+  const displayedSelection = convertTeethWithPlaceholder(
+    selectedTeeth,
+    notationType,
+  );
+  // Branches retain homogeneous array types when notation is chosen at runtime.
+  const formatted = (type: "range" | "individual") => {
+    switch (notationType) {
+      case "fdi":
+        return formatTeeth(clinical, type);
+      case "universal":
+        return formatTeeth(convertTeeth(clinical, "universal"), type);
+      case "palmer":
+        return formatTeeth(convertTeeth(clinical, "palmer"), type);
+    }
+  };
 
   return (
     <section>
-      <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
-        <h3 style={MainTitleStyles}>
-          {getNotationName(notationType)} Notation
+      <div className="chartHeading">
+        <h3>
+          {names[notationType]} {text.notationLabel}
         </h3>
         {isTest && (
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <p
-              style={{
-                marginBottom: 20,
-                borderRadius: 24,
-                backgroundColor: "lightgray",
-                // color: "#fff",
-                fontWeight: "bold",
-                padding: 8,
-                fontSize: 14,
-                cursor: "pointer"
-              }}
-              onClick={() => {
-                onChangeSelectedTeeth(
-                  switchTeethWithTmp(selectedTeeth) as FdiTeethWithTmp[],
-                  true
-                );
-              }}
+          <div className="chartActions">
+            <button
+              type="button"
+              disabled={!selectedTeeth.length}
+              onClick={onSwitchSelected}
             >
-              Convert Teeth
-            </p>
-            <p
-              style={{
-                marginBottom: 20,
-                borderRadius: 24,
-                backgroundColor: "lightgray",
-                // color: "#fff",
-                fontWeight: "bold",
-                padding: 8,
-                fontSize: 14,
-                cursor: "pointer"
-              }}
-              onClick={() => {
-                onChangeSelectedTeeth([]);
-              }}
+              {text.switchDentition}
+            </button>
+            <button
+              type="button"
+              disabled={!selectedTeeth.length}
+              onClick={() => onChangeSelectedTeeth?.([])}
             >
-              Clear
-            </p>
+              {text.clearSelection}
+            </button>
+            <button type="button" onClick={onReset}>
+              {text.resetChart}
+            </button>
           </div>
         )}
       </div>
-      {!isTest && <h6 style={PrimaryTitleStyles}>Primary Teeth</h6>}
+      {!isTest && <h4 className="mb20">{text.permanentTitle}</h4>}
       <TeethGrid
-        isTest={isTest}
+        slots={slots}
         notationType={notationType}
-        urTeeth={urTeeth}
-        ulTeeth={ulTeeth}
-        lrTeeth={lrTeeth}
-        llTeeth={llTeeth}
+        isTest={isTest}
         selectedTeeth={selectedTeeth}
         onChangeSelectedTeeth={onChangeSelectedTeeth}
       />
-      {isTest && (
-        <div
-          style={{
-            marginTop: 40,
-            display: "flex",
-            flexDirection: "column",
-            gap: 12
-          }}
-        >
-          <code style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {`getTeethString(teeth, "range");`}
-            <p style={{ opacity: 0.7 }}>{getTeethString(existTeeth)}</p>
-          </code>
-          <code style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {`getTeethString(teeth, "individual");`}
-            <p style={{ opacity: 0.7 }}>
-              {getTeethString(existTeeth, "individual")}
-            </p>
-          </code>
-          <code style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {`convertTeeth(teeth, "${
-              notationType === "fdi"
-                ? "universal"
-                : notationType === "universal"
-                ? "fdi"
-                : "palmer"
-            }");`}
-            <p style={{ opacity: 0.7 }}>
-              {JSON.stringify(
-                convertTeeth(
-                  existTeeth,
-                  notationType === "fdi"
-                    ? "universal"
-                    : notationType === "universal"
-                    ? "fdi"
-                    : "palmer"
-                ),
-                null,
-                2
-              )}
-            </p>
-          </code>
-          <code style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {`convertTeeth(teeth, "${
-              notationType === "fdi"
-                ? "palmer"
-                : notationType === "universal"
-                ? "palmer"
-                : "fdi"
-            }");`}
-            <p style={{ opacity: 0.7 }}>
-              {JSON.stringify(
-                convertTeeth(
-                  existTeeth,
-                  notationType === "fdi"
-                    ? "palmer"
-                    : notationType === "universal"
-                    ? "palmer"
-                    : "fdi"
-                ),
-                null,
-                2
-              )}
-            </p>
-          </code>
+      {isTest ? (
+        <div className="outputs" aria-live="polite">
+          <Output
+            code={text.selectedValues}
+            value={JSON.stringify(displayedSelection)}
+          />
+          <Output
+            code={text.clinicalValues}
+            value={JSON.stringify(displayedClinical)}
+          />
+          <Output
+            code={'formatTeeth(teeth, "range")'}
+            value={formatted("range")}
+          />
+          <Output
+            code={'formatTeeth(teeth, "individual")'}
+            value={formatted("individual")}
+          />
+          {(["fdi", "universal", "palmer"] as const)
+            .filter((to) => to !== notationType)
+            .map((to) => (
+              <Output
+                key={to}
+                code={`convertTeeth(teeth, "${to}")`}
+                value={JSON.stringify(convertTeeth(clinical, to))}
+              />
+            ))}
+          <Output
+            code={`switchDentition(selectedValues) — ${names[notationType]}`}
+            value={JSON.stringify(
+              convertTeethWithPlaceholder(
+                switchDentition(selectedTeeth),
+                notationType,
+              ),
+            )}
+          />
         </div>
-      )}
-
-      {!isTest && (
+      ) : (
         <>
-          <h6 style={BabyTitleStyles}>Baby Teeth</h6>
-          <BabyTeethGrid
+          <h4 className="mb20 mt20">{text.deciduousTitle}</h4>
+          <TeethGrid
+            slots={getToothSlots("fdi", "deciduous")}
             notationType={notationType}
-            urTeeth={[...FDI_BABY_TEETH_UPPER_RIGHT_WITH_TMP]}
-            ulTeeth={[...FDI_BABY_TEETH_UPPER_LEFT_WITH_TMP]}
-            lrTeeth={[...FDI_BABY_TEETH_LOWER_RIGHT_WITH_TMP]}
-            llTeeth={[...FDI_BABY_TEETH_LOWER_LEFT_WITH_TMP]}
           />
         </>
       )}

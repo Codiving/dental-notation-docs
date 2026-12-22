@@ -1,67 +1,22 @@
+"use client";
+
+import { useLanguage } from "@/i18n/LanguageProvider";
+
 const Installing = () => {
+  const { text } = useLanguage();
   return (
-    <div>
-      <h3 className="sectionTitle mt80">Installing</h3>
-      <h6 style={{ fontWeight: "bold", fontSize: 18, marginBottom: 20 }}>
-        Package manager
-      </h6>
-      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 14
-          }}
-        >
-          <p>Using npm:</p>
-          <code
-            style={{
-              backgroundColor: "#f6f8fa",
-              padding: 16
-              // maxWidth: 641
-            }}
-          >
-            npm install dental-notation
-          </code>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 14
-          }}
-        >
-          <p>Using npm:</p>
-          <p
-            style={{
-              backgroundColor: "#f6f8fa",
-              padding: 16
-              // maxWidth: 641
-            }}
-          >
-            npm install dental-notation
-          </p>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 14
-          }}
-        >
-          <p>Using npm:</p>
-          <p
-            style={{
-              backgroundColor: "#f6f8fa",
-              padding: 16
-              // maxWidth: 641
-            }}
-          >
-            npm install dental-notation
-          </p>
-        </div>
+    <section>
+      <h3 className="sectionTitle mt80">{text.installingTitle}</h3>
+      <p className="mb20">{text.installingBody}</p>
+      <div className="installCommands">
+        <p>{text.usingNpm}</p>
+        <code>npm install dental-notation</code>
+        <p>{text.usingYarn}</p>
+        <code>yarn add dental-notation</code>
+        <p>{text.usingPnpm}</p>
+        <code>pnpm add dental-notation</code>
       </div>
-    </div>
+    </section>
   );
 };
 

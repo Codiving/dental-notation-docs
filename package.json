@@ -6,10 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "dental-notation": "^0.0.2",
+    "dental-notation": "file:../dental-notation",
     "next": "14.2.4",
     "react": "^18",
     "react-dom": "^18"

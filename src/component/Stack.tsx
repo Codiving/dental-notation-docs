@@ -16,7 +16,7 @@ const Stack = (props: StackProps) => {
     borderLeft = "none",
     borderBottom = "none",
     borderRight = "none",
-    children
+    children,
   } = props;
 
   const styles = {
@@ -26,7 +26,7 @@ const Stack = (props: StackProps) => {
     borderTop,
     borderLeft,
     borderBottom,
-    borderRight
+    borderRight,
   };
 
   return <div style={styles}>{children}</div>;
