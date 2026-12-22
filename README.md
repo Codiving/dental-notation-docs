@@ -6,6 +6,9 @@ Next.js documentation and an interactive chart for the dental-notation 1.0 API.
 
 ## Local development
 
+Use Node.js 26 (`nvm use` reads `.nvmrc`). The package engine pins the same runtime
+for Vercel and the CI workflow reads `.nvmrc`.
+
 This project installs `dental-notation` from a fixed commit in its public GitHub
 repository. The library builds its distribution files during installation using
 its `prepare` script. A sibling library checkout or a prior npm release is not
