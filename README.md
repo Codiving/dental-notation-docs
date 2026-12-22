@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Dental Notation documentation
 
-## Getting Started
+[English](README.md) | [한국어](README.ko.md)
 
-First, run the development server:
+Next.js documentation and an interactive chart for the dental-notation 1.0 API.
 
-```bash
+## Local development
+
+Keep the library and this project in sibling directories. This project depends on
+`file:../dental-notation` so the examples exercise the current library without
+requiring an npm release.
+
+```sh
+cd ../dental-notation
+npm ci
+npm run build
+cd ../dental-notation-docs
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. Rebuild the library after changing its source.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Validation
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+```sh
+npm run typecheck
+npm run lint
+npm run build
+```
 
-## Learn More
+The page documents conversion, placeholder conversion, dentition switching,
+formatting, validation guards, chart slots, constants/types, errors, and migration
+from 0.x. The interactive charts share selected positions across all three
+notations and allow permanent/deciduous switching, clearing, and resetting.
+Placeholders are selectable for switching but excluded from clinical formatting
+and conversion examples.
 
-To learn more about Next.js, take a look at the following resources:
+A standalone deployment needs the sibling library available during installation,
+or a published release containing these changes. To consume a published release,
+replace the local dependency with that release and regenerate the lockfiles.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Documentation languages
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+The site defaults to Korean. Use the 한국어 / English buttons in the header to
+switch all descriptions, example comments, chart controls, quadrant labels, and
+accessibility text. API identifiers, example results, and library error strings
+remain unchanged. Switching languages preserves chart state.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+The preference is saved in localStorage (`dental-notation-language`) and restored
+after a reload. Switching still works when storage is blocked. The HTML `lang`
+attribute and page title follow the selected language. Translation strings live in
+`src/i18n/messages.ts`; TypeScript requires both languages to define the same keys.
